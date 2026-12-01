@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Дневник зала</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Зал">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#11151b">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Sofia+Sans+Condensed:wght@600;700;800&display=swap">
+<style>
+/* Тёмная тема: графит, жёлтый блин 15 кг как акцент. Одна колонка, крупные кнопки для зала. */
+:root{color-scheme:dark;--bg:#11151b;--card:#1a2029;--line:#2b3442;--text:#eef1f5;--dim:#95a1b3;--accent:#f4bc2c;--on:#171204;--good:#4fc27a;--bad:#ef6a5b;
+--fd:"Sofia Sans Condensed","Arial Narrow",sans-serif;--fb:"Golos Text",-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font:400 15px/1.45 var(--fb);-webkit-text-size-adjust:100%}
+body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 92px)}
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1{font:800 34px/1.05 var(--fd);text-wrap:balance}
+h2{font:700 22px/1.15 var(--fd)}
+.dim{color:var(--dim)} .small{font-size:13px} .num{font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.alert{border-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between;flex-wrap:nowrap}
+button,input,select{font:500 16px var(--fb);color:var(--text)}
+button{background:#252e3b;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button.big{width:100%;min-height:54px;font:800 22px var(--fd)}
+button.ghost{background:none} button.danger{color:var(--bad)}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select{background:#0d1116;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 10px;width:100%;min-width:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim);min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li>span:last-child{text-align:right;white-space:nowrap}
+.exhead{background:none;border:0;padding:0;width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.exhead b{font:700 21px/1.15 var(--fd);display:block}
+.pill{font:700 15px var(--fd);border:1px solid var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.pill.done{background:var(--good);border-color:var(--good);color:#06210f}
+.rec{border-left:3px solid var(--dim);padding-left:10px}
+.rec.up,.rec.reps{border-color:var(--good)} .rec.down{border-color:var(--bad)} .rec.same,.rec.deload{border-color:var(--accent)}
+.rec strong{font:800 24px var(--fd);display:block}
+.set{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.set .fields{display:grid;grid-template-columns:24px 1fr 1fr;gap:8px;align-items:end}
+.set .n{font:800 22px var(--fd);color:var(--dim);padding-bottom:8px}
+.set.ok .n{color:var(--good)}
+.step{display:grid;grid-template-columns:38px 1fr 38px;gap:4px}
+.step button{padding:0;font-size:22px}
+.step input{text-align:center;font:700 22px var(--fd);padding:4px 2px}
+.rir{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px;align-items:center}
+.plates{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.plate{font:700 13px var(--fd);border-radius:4px;min-width:30px;padding:0 4px;display:grid;place-items:center;color:#fff;border:1px solid #ffffff30}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0d1116;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav button{background:none;border:0;color:var(--dim);font-size:12px;padding:4px 0}
+nav button[aria-current="true"]{color:var(--accent);background:none}
+.sheet{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet>div{background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:520px;max-height:85%;overflow:auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:10px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);background:var(--text);color:#111;border-radius:10px;padding:10px 14px;text-align:center;z-index:20;display:none}
+svg{width:100%;height:auto;display:block}
+details summary{cursor:pointer;min-height:32px;color:var(--dim)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+/* ---------- программа по умолчанию ---------- */
+const KINDS={barbell:"Штанга",dumbbell:"Гантели (вес одной)",stack:"Блок / тренажёр",plate:"Тренажёр с блинами",body:"Свой вес + отягощение",assist:"Гравитрон (вес помощи)"};
+const idOf=n=>"x:"+n.trim().toLowerCase().replace(/\s+/g," ");
+function ex(name,kind,sets,rmin,rmax,step,extra){return Object.assign({id:idOf(name),name,kind,sets,rmin,rmax,step,mode:"double",rir:1,warm:false,note:"",hint:"",alts:[]},extra||{})}
+const A=(n,k,s)=>({name:n,kind:k,step:s});
+function defaultProgram(){
+ const lateral=sets=>ex("Махи на среднюю дельту","dumbbell",sets,12,15,2.5,{alts:[A("Махи в тренажёре","stack",5),A("Махи на нижнем блоке одной рукой","stack",2.5)]});
+ return [
+ {id:"d1",name:"Грудь и бицепс",ex:[
+  ex("Жим лёжа","barbell",5,5,5,2.5,{mode:"strength",warm:true,hint:"97,5",note:"Жми со страховкой или упорами.",alts:[A("Жим лёжа в Смите","barbell",2.5),A("Жим гантелей лёжа","dumbbell",2.5),A("Жим от груди в тренажёре","stack",5)]}),
+  ex("Жим гантелей в наклоне","dumbbell",3,8,10,2.5,{alts:[A("Жим в наклоне в Смите","barbell",2.5),A("Жим в наклоне в тренажёре","plate",5)]}),
+  ex("Бабочка","stack",3,10,12,5,{alts:[A("Сведения в кроссовере","stack",2.5),A("Разведения гантелей лёжа","dumbbell",2.5)]}),
+  ex("Сгибания на наклонной скамье","dumbbell",3,8,12,2.5,{alts:[A("Сгибания на нижнем блоке","stack",2.5),A("Сгибания в тренажёре на скамье Скотта","stack",5)]}),
+  ex("Молотки сидя","dumbbell",3,10,12,2.5,{alts:[A("Молотки на канате","stack",2.5)]}),
+  lateral(3)]},
+ {id:"d2",name:"Ноги",ex:[
+  ex("Присед со штангой","barbell",5,5,5,2.5,{mode:"strength",rir:2,warm:true,hint:"90",note:"Без отказа, 2 повтора в запасе, страховочные упоры. Острая или простреливающая боль, онемение или слабость в ноге: прекращай и иди к врачу.",alts:[A("Присед в Смите","barbell",2.5)]}),
+  ex("Жим ногами","plate",3,10,12,5,{note:"Таз не отрывать, глубина без боли.",alts:[A("Горизонтальный жим ногами","stack",5)]}),
+  ex("Сгибания ног лёжа","stack",4,8,12,5,{alts:[A("Сгибания ног сидя","stack",5)]}),
+  ex("Разгибания ног","stack",3,12,15,5,{note:"Умеренный вес, без боли в колене.",alts:[A("Разгибания одной ногой","stack",2.5)]}),
+  ex("Тяга верхнего блока нейтральным хватом","stack",3,10,12,5,{alts:[A("Тяга сверху в рычажном тренажёре","plate",5)]}),
+  lateral(4),
+  ex("Икры стоя в тренажёре","stack",3,12,15,5,{alts:[A("Икры в жиме ногами","plate",5),A("Икры сидя","plate",5)]}),
+  ex("Жим Паллофа","stack",3,10,12,2.5,{alts:[A("Мёртвый жук","body",2.5)]})]},
+ {id:"d3",name:"Спина и трицепс",ex:[
+  ex("Подтягивания","body",4,6,10,2.5,{note:"Вес: только отягощение, без него 0.",alts:[A("Подтягивания в гравитроне","assist",5),A("Тяга верхнего блока широким хватом","stack",5)]}),
+  ex("Горизонтальная тяга с упором грудью","plate",4,8,10,5,{alts:[A("Тяга в тренажёре с упором грудью","stack",5),A("Тяга гантелей лёжа на наклонной скамье","dumbbell",2.5)]}),
+  ex("Тяга одной рукой с опорой","plate",3,10,12,2.5,{alts:[A("Тяга нижнего блока одной рукой сидя","stack",2.5)]}),
+  ex("Пуловер на блоке","stack",3,12,15,2.5,{alts:[A("Пуловер в тренажёре","stack",5)]}),
+  ex("Обратная бабочка","stack",3,12,15,5,{alts:[A("Разведения на заднюю дельту лёжа","dumbbell",2.5)]}),
+  ex("Разгибания на блоке","stack",3,10,12,2.5,{alts:[A("Разгибания с канатом","stack",2.5),A("Отжимания на брусьях в гравитроне","assist",5)]}),
+  ex("Разгибания из-за головы сидя","dumbbell",3,10,12,2.5,{note:"Сиди с опорой спины.",alts:[A("Разгибания из-за головы на блоке сидя","stack",2.5)]})]}
+]}
+
+/* ---------- состояние ---------- */
+const KEY="gymlog.v1", DAY=864e5;
+const fresh=()=>({program:defaultProgram(),programAt:0,settings:{bar:20,plates:[20,15,10,5,2.5,1.25],deloadWeeks:7},settingsAt:0,
+ deload:{since:null,until:null,snooze:0},deloadAt:0,draft:null,draftAt:0,exported:{at:0,count:0},workouts:[]});
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
+let storageOk=true;
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOk=true}catch(e){storageOk=false;setTimeout(()=>toast("Не удалось сохранить на телефоне. Выйди из частного режима и освободи место."),0)}}
+function touch(part){S[part+"At"]=Date.now();saveLocal()}
+const syncText=()=>storageOk?"Записи хранятся только на этом телефоне.":"Сохранение не работает: записи пропадут после закрытия.";
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- расчёт весов ---------- */
+const EPS=1e-6;
+const round=v=>Math.round(v*100)/100;
+const fmt=v=>v===null||v===undefined||v===""?"":String(round(v)).replace(".",",");
+const parse=s=>{const v=parseFloat(String(s).replace(",","."));return isFinite(v)&&v>=0?round(v):null};
+const harder=(a,b,kind)=>kind==="assist"?a<b-EPS:a>b+EPS;
+function workWeight(e){
+ const c=new Map();e.log.forEach(s=>c.set(s.w,(c.get(s.w)||0)+1));
+ return [...c].sort((a,b)=>b[1]-a[1]||(harder(a[0],b[0],e.kind)?-1:1))[0][0];
+}
+function judge(e){
+ const W=workWeight(e),at=e.log.filter(s=>!harder(W,s.w,e.kind)),goal=e.mode==="strength"?e.rmin:e.rmax;
+ const hit=at.filter(s=>s.r>=goal);
+ if(hit.length>=e.sets) return {W,res:hit.every(s=>s.rir>=e.rir)?"up":"tight"};
+ const failed=e.log.some(s=>s.r<e.rmin||harder(W,s.w,e.kind));
+ if(failed) return {W,res:"fail"};
+ if(at.length<e.sets) return {W,res:"short"};
+ return {W,res:"reps",min:Math.min(...at.map(s=>s.r))};
+}
+function historyOf(id,list){const out=[];(list||S.workouts).forEach(w=>w.ex.forEach(e=>{if(e.id===id&&e.log.length)out.push(Object.assign({date:w.date,deload:w.deload},e))}));return out.sort((a,b)=>a.date-b.date)}
+function plan(item,deload,list){
+ const h=historyOf(item.id,list).filter(e=>!e.deload);
+ if(!h.length) return {w:null,reps:item.rmin,status:"new",why:"Первая запись: введи рабочий вес"+(item.hint?" (ориентир "+item.hint+" кг)":"")+"."};
+ const last=h[h.length-1],j=judge(last),W=j.W;
+ if(deload) return {w:W,reps:item.rmin,status:"deload",why:"Разгрузка: прежний вес, половина подходов."};
+ const step=item.step,assist=item.kind==="assist";
+ if(j.res==="up"){const w=round(assist?Math.max(0,W-step):W+step);
+  return {w,reps:item.rmin,status:"up",why:assist?"Всё выполнено с запасом: помощь на "+fmt(step)+" кг меньше.":"Всё выполнено с запасом: +"+fmt(step)+" кг."}}
+ if(j.res==="tight") return {w:W,reps:item.mode==="strength"?item.rmin:item.rmax,status:"same",why:"Повторы есть, но запас меньше "+last.rir+". Закрепи этот вес."};
+ if(j.res==="short") return {w:W,reps:item.rmin,status:"same",why:"В прошлый раз сделаны не все подходы. Повтори вес."};
+ if(j.res==="reps"){const r=Math.max(item.rmin,Math.min(item.rmax,j.min+1));
+  return {w:W,reps:r,status:"reps",why:"Тот же вес, цель: "+r+" повт. До прибавки веса нужно "+item.rmax+"."}}
+ const prev=h[h.length-2];
+ if(prev){const p=judge(prev);if(p.res==="fail"&&Math.abs(p.W-W)<EPS){
+  let w;
+  if(assist) w=Math.max(Math.ceil(W*1.075/step-EPS)*step,W+step);
+  else w=Math.max(0,Math.min(Math.floor(W*0.925/step+EPS)*step,W-step));
+  return {w:round(w),reps:item.rmin,status:"down",why:assist?"Две неудачи подряд: добавь помощи.":"Две неудачи подряд: снижаем вес примерно на 7,5%."}}}
+ return {w:W,reps:item.rmin,status:"same",why:"План не выполнен. Повторяем вес."};
+}
+function platesFor(w){
+ let side=(w-S.settings.bar)/2;const out=[];
+ if(side<-EPS) return {out,rest:0,under:true};
+ [...S.settings.plates].sort((a,b)=>b-a).forEach(p=>{while(side>=p-EPS){out.push(p);side-=p}});
+ return {out,rest:round(side*2),under:false};
+}
+function warmups(w){
+ const bar=S.settings.bar,seen=new Set(),res=[];
+ [[0,10],[.5,5],[.7,3],[.85,2]].forEach(([k,r])=>{const v=k?Math.max(bar,Math.round(w*k/2.5)*2.5):bar;if(v<w&&!seen.has(v)){seen.add(v);res.push([v,r])}});
+ return res;
+}
+
+/* ---------- разгрузка ---------- */
+function deloadActive(){
+ const d=S.deload;
+ if(d.until&&Date.now()>=d.until){d.since=d.until;d.until=null;touch("deload")}
+ return !!d.until;
+}
+function deloadDue(){const d=S.deload;return !deloadActive()&&d.since&&Date.now()>d.snooze&&Date.now()-d.since>=S.settings.deloadWeeks*7*DAY}
+function startDeload(){S.deload.until=Date.now()+7*DAY;touch("deload");if(S.draft&&!S.draft.ex.some(e=>e.sets_.some(s=>s.ok)))startWorkout(S.draft.dayId);render();toast("Разгрузочная неделя началась")}
+
+/* ---------- тренировка ---------- */
+function draftExercise(item,deload){
+ const p=plan(item,deload),n=deload?Math.ceil(item.sets/2):item.sets;
+ return {item:clone(item),n,rec:p,deload,sets_:Array.from({length:n},()=>({w:p.w,r:p.reps,rir:null,ok:false}))};
+}
+function startWorkout(dayId){
+ const day=S.program.find(d=>d.id===dayId),dl=deloadActive();
+ S.draft={dayId,dayName:day.name,date:Date.now(),deload:dl,open:0,ex:day.ex.map(i=>draftExercise(i,dl))};
+ touch("draft");
+}
+function collect(){
+ const d=S.draft;
+ return {id:"w"+d.date.toString(36),date:d.date,dayId:d.dayId,dayName:d.dayName,deload:d.deload,
+  ex:d.ex.map(e=>({insteadOf:e.item.insteadOf||"",id:e.item.id,name:e.item.name,kind:e.item.kind,mode:e.item.mode,sets:e.n,rmin:e.item.rmin,rmax:e.item.rmax,rir:e.item.rir,step:e.item.step,
+   log:e.sets_.filter(s=>s.ok).map(s=>({w:s.w||0,r:s.r,rir:s.rir}))})).filter(e=>e.log.length)};
+}
+function finish(){
+ const w=collect();
+ if(!w.ex.length){toast("Отметь запас хотя бы в одном подходе");return}
+ const missing=S.draft.ex.reduce((a,e)=>a+e.sets_.filter(s=>!s.ok).length,0);
+ const go=()=>{
+  const records=w.deload?[]:w.ex.filter(e=>{const h=historyOf(e.id).filter(x=>x.log.length);if(!h.length)return false;
+   const best=l=>Math.max(...l.map(s=>e1rm(s.w,s.r)));return e.kind!=="assist"&&best(e.log)>Math.max(...h.map(x=>best(x.log)))+EPS}).map(e=>e.name);
+  S.workouts.push(w);S.workouts.sort((a,b)=>a.date-b.date);
+  if(!S.deload.since){S.deload.since=w.date;touch("deload")}
+  S.draft=null;touch("draft");render();summary(w,records);window.scrollTo(0,0);
+ };
+ if(missing) confirmBox("Не отмечено подходов: "+missing+". Завершить тренировку?","Завершить",go); else go();
+}
+function itemFor(e){for(const d of S.program){const i=d.ex.find(x=>x.id===e.id);if(i)return Object.assign(clone(i),{sets:e.sets})}return Object.assign(ex(e.name,e.kind,e.sets,e.rmin,e.rmax,e.step,{mode:e.mode,rir:e.rir}),{id:e.id})}
+function summary(w,records){
+ const rows=w.ex.map(e=>{const p=plan(itemFor(e),false);return `<div class="li"><span>${esc(e.name)}<br><span class="dim small">${esc(p.why)}</span></span><span class="num"><b>${fmt(p.w)} кг</b><br><span class="dim small">× ${p.reps}</span></span></div>`}).join("");
+ sheet(`<h2>Тренировка записана</h2>${records.length?`<p style="color:var(--good)">Новый рекорд: ${records.map(esc).join(", ")}</p>`:""}<p class="dim">План на следующий раз</p><div class="list">${rows}</div><button class="primary big" data-a="close">Готово</button>`);
+}
+
+/* ---------- интерфейс ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dstr=t=>new Date(t).toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:"numeric"});
+const repsTxt=i=>i.rmin===i.rmax?i.rmin:i.rmin+"–"+i.rmax;
+const setsTxt=l=>l.map(s=>fmt(s.w)+"×"+s.r).join(", ");
+let tab="train",view="chart",selEx=null,editDay=0,editEx=null,onYes=null,toastT=null,swapCtx=null,fixCtx=null,metric="w";
+function toast(t){const el=$("toast");el.textContent=t;el.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>el.style.display="none",2600)}
+function sheet(html){$("toast").style.display="none";$("modal").innerHTML=`<div class="sheet"><div role="dialog" aria-modal="true">${html}</div></div>`}
+function closeSheet(){$("modal").innerHTML="";onYes=null;swapCtx=null}
+function confirmBox(text,yes,fn){sheet(`<h2>${esc(text)}</h2><button class="primary big" data-a="yes">${esc(yes)}</button><button data-a="close">Назад</button>`);onYes=fn}
+
+function render(){
+ const tabs=[["train","Тренировка"],["progress","Прогресс"],["program","Программа"],["settings","Настройки"]];
+ $("nav").innerHTML=tabs.map(([k,n])=>`<button data-a="tab" data-v="${k}" aria-current="${tab===k}">${n}</button>`).join("");
+ $("app").innerHTML=({train:S.draft?vActive:vHome,progress:vProgress,program:vProgram,settings:vSettings})[tab]();
+}
+function nextDay(){const last=S.workouts[S.workouts.length-1];if(!last)return 0;const i=S.program.findIndex(d=>d.id===last.dayId);return (i+1)%S.program.length}
+function vHome(){
+ const dl=deloadActive(),i=nextDay(),day=S.program[i],last=S.workouts[S.workouts.length-1];
+ let h=`<div><p class="dim">Следующая тренировка</p><h1>День ${i+1}. ${esc(day.name)}</h1></div>`;
+ if(deloadDue()) h+=`<div class="card alert"><h2>Пора разгрузиться</h2><p>С начала цикла прошло ${Math.floor((Date.now()-S.deload.since)/(7*DAY))} нед. Неделя с половиной подходов поможет восстановиться.</p><div class="row"><button class="primary" data-a="deload">Начать разгрузку</button><button data-a="snooze">Через неделю</button></div></div>`;
+ if(exportDue()) h+=`<div class="card alert"><h2>Пора отправить выгрузку</h2><p>Новых тренировок: ${S.workouts.length-S.exported.count>0?S.workouts.length-S.exported.count:1}. Отправь файл Excel в чат на разбор.</p><button class="primary" data-a="xlsx">Отправить таблицу</button></div>`;
+ if(dl) h+=`<div class="card alert"><b>Разгрузочная неделя до ${dstr(S.deload.until)}</b><span class="dim small">Половина подходов, веса не растут.</span></div>`;
+ if(last&&i===0&&last.dayId===S.program[S.program.length-1].id&&Date.now()-last.date<1.5*DAY) h+=`<div class="card alert">Перед жимом дай трицепсу день отдыха после спины и трицепса.</div>`;
+ h+=`<button class="primary big" data-a="start" data-v="${day.id}">Начать тренировку</button><div class="card"><div class="list">`+day.ex.map(it=>{const p=plan(it,dl);return `<div class="li"><span>${esc(it.name)}<br><span class="dim small">${dl?Math.ceil(it.sets/2):it.sets} × ${repsTxt(it)}</span></span><span class="num">${p.w===null?'<span class="dim">вес введёшь</span>':"<b>"+fmt(p.w)+" кг</b>"}</span></div>`}).join("")+`</div></div>`;
+ h+=`<p class="dim small">Другой день</p><div class="row">`+S.program.map((d,k)=>k===i?"":`<button data-a="start" data-v="${d.id}">День ${k+1}. ${esc(d.name)}</button>`).join("")+`</div><p class="dim small" id="sync">${syncText()}</p>`;
+ return h;
+}
+function plateHtml(w){
+ if(w===null) return '<span class="dim small">Введи вес, покажу блины.</span>';
+ const p=platesFor(w),col={25:"#c23b32",20:"#2563c9",15:"#a87a00",10:"#248a4b",5:"#6b7686",2.5:"#39404b",1.25:"#4d5663"};
+ if(p.under) return `<span class="small">Меньше веса грифа (${fmt(S.settings.bar)} кг).</span>`;
+ if(!p.out.length&&!p.rest) return '<span class="small">Пустой гриф.</span>';
+ return `<span class="small dim">На сторону:</span>`+p.out.map(x=>`<span class="plate" style="background:${col[x]||"#555"};height:${22+Math.min(x,25)}px">${fmt(x)}</span>`).join("")+(p.rest?`<span class="small" style="color:var(--bad)">не хватает ${fmt(p.rest)} кг этими блинами</span>`:"");
+}
+function warmHtml(w){return w===null?"":warmups(w).map(([v,r])=>{const p=platesFor(v).out;return `<div class="li"><span>${fmt(v)} кг × ${r}</span><span class="dim small">${p.length?"на сторону "+p.map(fmt).join(" + "):"пустой гриф"}</span></div>`}).join("")}
+function exportDue(){const w=S.workouts;if(!w.length)return false;const x=S.exported,from=x.at||w[0].date;return Date.now()-from>=7*DAY&&w[w.length-1].date>x.at}
+function vActive(){
+ const d=S.draft;
+ let h=`<div><p class="dim">${d.deload?"Разгрузка · ":""}${dstr(d.date)}</p><h1>${esc(d.dayName)}</h1></div>`;
+ d.ex.forEach((e,k)=>{
+  const it=e.item,done=e.sets_.filter(s=>s.ok).length,open=d.open===k;
+  h+=`<section class="card" id="ex${k}"><button class="exhead" data-a="open" data-k="${k}" aria-expanded="${open}"><span><b>${esc(it.name)}</b><span class="dim small">${it.insteadOf?"вместо: "+esc(it.insteadOf)+" · ":""}${e.n} × ${repsTxt(it)}${e.rec.w!==null?" · "+fmt(e.rec.w)+" кг":""}</span></span><span class="pill ${done>=e.n?"done":""}">${done}/${e.sets_.length}</span></button>`;
+  if(open){
+   const last=historyOf(it.id).pop();
+   h+=`<div class="rec ${e.rec.status}"><strong class="num">${e.rec.w===null?(it.kind==="body"?"Свой вес":"Подбери вес"):fmt(e.rec.w)+" кг"} × ${e.rec.reps}</strong><span class="small">${esc(e.rec.why)}</span></div>`;
+   if(last) h+=`<p class="small dim num">Прошлый раз, ${dstr(last.date)}: ${setsTxt(last.log)}</p>`;
+   if(it.note) h+=`<p class="small">${esc(it.note)}</p>`;
+   const w=e.sets_[0]?e.sets_[0].w:null;
+   if(it.kind==="barbell") h+=`<div class="plates" id="pl${k}">${plateHtml(w)}</div>`+(it.warm?`<details><summary>Разминочные подходы</summary><div class="list" id="wu${k}">${warmHtml(w)}</div></details>`:"");
+   const wl=it.kind==="assist"?"Помощь, кг":it.kind==="dumbbell"?"Гантель, кг":it.kind==="body"?"Доп. вес, кг":"Вес, кг";
+   e.sets_.forEach((s,j)=>{
+    const inp=(f,label,val)=>`<label for="${f}${k}-${j}">${label}<span class="step"><button data-a="bump" data-k="${k}" data-j="${j}" data-f="${f}" data-v="-1" aria-label="меньше">−</button><input id="${f}${k}-${j}" data-k="${k}" data-j="${j}" data-f="${f}" inputmode="${f==="w"?"decimal":"numeric"}" value="${val}" placeholder="${f==="w"&&it.kind==="body"?"0":"—"}" autocomplete="off"><button data-a="bump" data-k="${k}" data-j="${j}" data-f="${f}" data-v="1" aria-label="больше">+</button></span></label>`;
+    h+=`<div class="set ${s.ok?"ok":""}"><div class="fields"><span class="n">${j+1}</span>${inp("w",wl,fmt(s.w))}${inp("r","Повторы",s.r)}</div><div class="rir"><span class="small dim">Запас</span>${[0,1,2,3].map(v=>`<button data-a="rir" data-k="${k}" data-j="${j}" data-v="${v}" aria-pressed="${s.ok&&s.rir===v}">${v===3?"3+":v}</button>`).join("")}</div></div>`;
+   });
+   h+=`<div class="row"><button data-a="addset" data-k="${k}">Ещё подход</button>${e.sets_.length>1?`<button data-a="delset" data-k="${k}">Убрать подход</button>`:""}<button data-a="swap" data-k="${k}">Изменить или заменить</button></div>`;
+  }
+  h+=`</section>`;
+ });
+ h+=`<button data-a="addlive">Добавить упражнение</button><p class="dim small">Запас: сколько повторов ещё получилось бы сделать. Нажатие на цифру записывает подход.</p><button class="primary big" data-a="finish">Завершить тренировку</button><button class="ghost danger" data-a="cancel">Отменить без сохранения</button><p class="dim small" id="sync">${syncText()}</p>`;
+ return h;
+}
+function setField(k,j,f,val){
+ const e=S.draft.ex[k],s=e.sets_[j],old=s[f];
+ s[f]=val;
+ if(f==="w"){for(let n=j+1;n<e.sets_.length;n++){const t=e.sets_[n];if(!t.ok&&(t.w===old||t.w===null)){t.w=val;const el=$("w"+k+"-"+n);if(el)el.value=fmt(val)}}
+  if(j===0){const p=$("pl"+k),u=$("wu"+k);if(p)p.innerHTML=plateHtml(val);if(u)u.innerHTML=warmHtml(val)}}
+ const el=$(f+k+"-"+j);if(el)el.value=f==="w"?fmt(val):val;
+ touch("draft");
+}
+function openSwap(k){
+ const it=S.draft.ex[k].item,all=S.program.flatMap(d=>d.ex),base=all.find(x=>x.id===it.id);
+ let alts=(it.alts||[]).slice();
+ const parent=all.find(x=>(x.alts||[]).some(a=>idOf(a.name)===it.id));
+ if(!base&&parent) alts=[A(parent.name,parent.kind,parent.step),...parent.alts.filter(a=>idOf(a.name)!==it.id)];
+ swapCtx={k,alts,forever:false};drawSwap();
+}
+function openAdd(){swapCtx={k:-1,alts:[],forever:false};drawSwap()}
+function knownNames(){return [...new Set([...S.program.flatMap(d=>d.ex.flatMap(x=>[x.name,...(x.alts||[]).map(a=>a.name)])),...allExercises().map(e=>e.name)])]}
+function kindSelect(id,val){return `<label for="${id}">Тип нагрузки<select id="${id}">${Object.entries(KINDS).map(([v,n])=>`<option value="${v}" ${v===val?"selected":""}>${n}</option>`).join("")}</select></label>`}
+function drawSwap(){
+ const c=swapCtx,add=c.k<0,it=add?{name:"",kind:"stack",sets:3,rmin:10,rmax:12,step:5}:S.draft.ex[c.k].item;
+ const sets=add?3:S.draft.ex[c.k].n;
+ const num=(id,label,val,mode)=>`<label for="${id}">${label}<input id="${id}" inputmode="${mode||"numeric"}" value="${val}"></label>`;
+ sheet(`<h2>${add?"Добавить упражнение":"Изменить или заменить"}</h2><div class="row"><button data-a="forever" data-v="0" aria-pressed="${!c.forever}">Только сегодня</button><button data-a="forever" data-v="1" aria-pressed="${c.forever}">И в программе</button></div>${c.alts.length?`<p class="dim small">Быстрая замена</p>${c.alts.map((a,n)=>`<button data-a="pick" data-v="${n}">${esc(a.name)}</button>`).join("")}<p class="dim small">Или вручную: впиши, что делаешь на самом деле</p>`:""}<label for="cname">Упражнение<input id="cname" list="names" value="${esc(it.name)}" placeholder="Название" autocomplete="off"></label><datalist id="names">${knownNames().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>${kindSelect("ckind",it.kind)}<div class="grid2">${num("csets","Подходы",sets)}${num("cstep","Шаг веса, кг",fmt(it.step),"decimal")}${num("cmin","Повторы от",it.rmin)}${num("cmax","Повторы до",it.rmax)}</div><button class="primary" data-a="custom">${add?"Добавить":"Применить"}</button><button data-a="close">Назад</button>`);
+}
+function applyManual(){
+ const name=$("cname").value.trim(),kind=$("ckind").value;
+ const sets=Math.round(parse($("csets").value)||0),step=parse($("cstep").value),rmin=Math.round(parse($("cmin").value)||0),rmax=Math.round(parse($("cmax").value)||0);
+ if(!name){toast("Напиши название");return}
+ if(sets<1||sets>20||!step||rmin<1||rmax<rmin||rmax>100){toast("Проверь подходы, повторы и шаг веса");return}
+ doSwap(A(name,kind,step),{sets,rmin,rmax,step});
+}
+function doSwap(a,form){
+ const {k,forever}=swapCtx,d=S.draft,add=k<0,cur=add?null:d.ex[k];
+ const old=add?null:cur.item,day=S.program.find(x=>x.id===d.dayId);
+ const all=S.program.flatMap(x=>x.ex),hist=allExercises().find(e=>e.name.toLowerCase()===a.name.toLowerCase());
+ const same=!add&&a.name.toLowerCase()===old.name.toLowerCase();
+ const known=all.find(x=>x.name.toLowerCase()===a.name.toLowerCase());
+ const base=add?{sets:3,rmin:10,rmax:12,rir:1,mode:"double",warm:false}:old;
+ const p=Object.assign({sets:base.sets,rmin:base.rmin,rmax:base.rmax,step:known?known.step:a.step},form||{});
+ const others=add?[]:same?old.alts:[A(old.name,old.kind,old.step),...(old.alts||[]).filter(x=>x.name.toLowerCase()!==a.name.toLowerCase())];
+ const item=Object.assign(ex(a.name,a.kind,p.sets,p.rmin,p.rmax,p.step,{mode:p.rmin<p.rmax?"double":base.mode,rir:base.rir,warm:a.kind==="barbell"&&(base.warm||!!(known&&known.warm)),alts:others}),known?{note:known.note,hint:known.hint}:{});
+ if(same){item.id=old.id;item.note=old.note;item.hint=old.hint;if(old.insteadOf)item.insteadOf=old.insteadOf}
+ else{if(known)item.id=known.id;else if(hist)item.id=hist.id;
+  if(!add){const origin=old.insteadOf||old.name;if(origin.toLowerCase()!==a.name.toLowerCase())item.insteadOf=origin;
+   if(old.name.toLowerCase().includes("присед"))item.note=old.note}}
+ const ne=draftExercise(item,d.deload);
+ if(add){d.ex.push(ne);d.open=d.ex.length-1}
+ else{
+  const done=cur.sets_.filter(s=>s.ok);
+  if(same){
+   const total=d.deload&&!form?ne.n:p.sets;
+   const rest=cur.sets_.filter(s=>!s.ok).slice(0,Math.max(0,total-done.length));
+   const last=cur.sets_[cur.sets_.length-1];
+   while(done.length+rest.length<total)rest.push({w:last.w,r:item.rmin,rir:null,ok:false});
+   rest.forEach(s=>{s.r=Math.min(item.rmax,Math.max(item.rmin,s.r||item.rmin))});
+   cur.item=item;cur.n=total;cur.sets_=[...done,...rest];cur.rec=ne.rec;
+  } else {
+   if(form){ne.n=p.sets;ne.sets_=Array.from({length:p.sets},()=>({w:ne.rec.w,r:ne.rec.reps,rir:null,ok:false}))}
+   if(done.length){ne.n=Math.max(1,ne.n-done.length);ne.sets_=ne.sets_.slice(0,ne.n);cur.n=done.length;cur.sets_=done;d.ex.splice(k+1,0,ne);d.open=k+1}
+   else d.ex[k]=ne;
+  }
+ }
+ if(forever&&day){const keep=clone(item);delete keep.insteadOf;const i=add?-1:day.ex.findIndex(x=>x.id===old.id);if(i>=0)day.ex[i]=keep;else day.ex.push(keep);touch("program")}
+ touch("draft");closeSheet();render();
+}
+/* правка уже записанной тренировки */
+function openFix(wid,n){
+ const e=S.workouts.find(w=>w.id===wid).ex[n];fixCtx={wid,n};
+ sheet(`<h2>Что делал на самом деле</h2><label for="fname">Упражнение<input id="fname" list="names" value="${esc(e.name)}" autocomplete="off"></label><datalist id="names">${knownNames().map(x=>`<option value="${esc(x)}">`).join("")}</datalist>${kindSelect("fkind",e.kind)}${e.log.map((s,j)=>`<div class="grid2"><label for="fw${j}">Подход ${j+1}: вес, кг<input id="fw${j}" inputmode="decimal" value="${fmt(s.w)}"></label><label for="fr${j}">Повторы<input id="fr${j}" inputmode="numeric" value="${s.r}"></label></div>`).join("")}<button class="primary" data-a="savefix">Сохранить</button><button data-a="close">Назад</button>`);
+}
+function saveFix(){
+ const e=S.workouts.find(w=>w.id===fixCtx.wid).ex[fixCtx.n],name=$("fname").value.trim();
+ const log=e.log.map((s,j)=>({w:parse($("fw"+j).value),r:Math.round(parse($("fr"+j).value)||0),rir:s.rir}));
+ if(!name||log.some(s=>s.w===null||s.r<1)){toast("Заполни название, вес и повторы");return}
+ if(name.toLowerCase()!==e.name.toLowerCase()){
+  const known=S.program.flatMap(d=>d.ex).find(x=>x.name.toLowerCase()===name.toLowerCase())||allExercises().find(x=>x.name.toLowerCase()===name.toLowerCase());
+  const origin=e.insteadOf||e.name;e.insteadOf=origin.toLowerCase()===name.toLowerCase()?"":origin;e.id=known?known.id:idOf(name);
+  if(known)e.step=known.step;
+ }
+ e.name=name;e.kind=$("fkind").value;e.log=log;saveLocal();closeSheet();render();toast("Запись исправлена");
+}
+
+/* ---------- прогресс ---------- */
+const e1rm=(w,r)=>r<=1?w:w*(1+r/30);
+function chart(pts){
+ if(pts.length<2) return '<p class="dim">График появится после двух тренировок с этим упражнением.</p>';
+ const W=340,H=180,l=42,r=10,t=14,b=24,ys=pts.map(p=>p.y);let lo=Math.min(...ys),hi=Math.max(...ys);
+ if(hi-lo<EPS){lo-=1;hi+=1}
+ const x=i=>l+i*(W-l-r)/(pts.length-1),y=v=>t+(hi-v)*(H-t-b)/(hi-lo);
+ const line=pts.map((p,i)=>x(i).toFixed(1)+","+y(p.y).toFixed(1)).join(" ");
+ const grid=[lo,(lo+hi)/2,hi].map(v=>`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#2b3442"/><text x="${l-6}" y="${y(v)+4}" fill="#95a1b3" font-size="11" text-anchor="end">${fmt(Math.round(v*10)/10)}</text>`).join("");
+ const n=pts.length-1;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="График веса">${grid}<polygon points="${l},${H-b} ${line} ${W-r},${H-b}" fill="#f4bc2c" opacity=".12"/><polyline points="${line}" fill="none" stroke="#f4bc2c" stroke-width="2.5"/>${pts.length<30?pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.y)}" r="3" fill="#f4bc2c"/>`).join(""):""}<circle cx="${x(n)}" cy="${y(pts[n].y)}" r="5" fill="#eef1f5"/><text x="${l}" y="${H-6}" fill="#95a1b3" font-size="11">${dstr(pts[0].t)}</text><text x="${W-r}" y="${H-6}" fill="#95a1b3" font-size="11" text-anchor="end">${dstr(pts[n].t)}</text></svg>`;
+}
+function allExercises(){const m=new Map();S.workouts.forEach(w=>w.ex.forEach(e=>m.set(e.id,e)));return [...m.values()]}
+function records(h){
+ const sets=h.flatMap(e=>e.log.map(s=>Object.assign({date:e.date,kind:e.kind},s)));if(!sets.length)return [];
+ const top=(f)=>sets.reduce((a,b)=>f(b,a)?b:a);
+ const kind=sets[0].kind,out=[];
+ const best=top((b,a)=>harder(b.w,a.w,kind)||(Math.abs(a.w-b.w)<EPS&&b.r>a.r));
+ out.push([kind==="assist"?"Минимальная помощь":"Максимальный вес",fmt(best.w)+" кг × "+best.r,best.date]);
+ if(kind!=="assist"&&best.w>0){const m=top((b,a)=>e1rm(b.w,b.r)>e1rm(a.w,a.r));out.push(["Расчётный максимум на 1 раз",fmt(Math.round(e1rm(m.w,m.r)*2)/2)+" кг",m.date])}
+ const mr=top((b,a)=>b.r>a.r||(b.r===a.r&&harder(b.w,a.w,kind)));out.push(["Больше всего повторов",mr.r+" с "+fmt(mr.w)+" кг",mr.date]);
+ if(kind!=="assist"){const v=h.map(e=>({date:e.date,v:e.log.reduce((a,s)=>a+s.w*s.r,0)})).reduce((a,b)=>b.v>a.v?b:a);if(v.v>0)out.push(["Объём за тренировку",fmt(v.v)+" кг",v.date])}
+ return out;
+}
+function vProgress(){
+ let h=`<h1>Прогресс</h1><div class="row">${[["chart","Графики"],["rec","Рекорды"],["log","Тренировки"]].map(([k,n])=>`<button data-a="view" data-v="${k}" aria-pressed="${view===k}">${n}</button>`).join("")}</div>`;
+ const list=allExercises();
+ if(!list.length) return h+`<div class="card"><p>Записей пока нет. Заверши первую тренировку, и здесь появятся графики, рекорды и история.</p></div>`;
+ if(view==="chart"){
+  if(!list.some(e=>e.id===selEx)) selEx=list[0].id;
+  const e=list.find(x=>x.id===selEx),hist=historyOf(selEx),canMax=e.kind!=="assist",m=canMax?metric:"w";
+  const pts=hist.filter(x=>!x.deload).map(x=>({t:x.date,y:m==="w"?workWeight(x):Math.round(Math.max(...x.log.map(s=>e1rm(s.w,s.r)))*10)/10}));
+  h+=`<label for="sel">Упражнение<select id="sel">${list.map(x=>`<option value="${esc(x.id)}" ${x.id===selEx?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label><div class="card">${canMax?`<div class="row"><button data-a="metric" data-v="w" aria-pressed="${m==="w"}">Рабочий вес</button><button data-a="metric" data-v="m" aria-pressed="${m==="m"}">Расчётный максимум</button></div>`:'<b>Вес помощи (меньше значит лучше)</b>'}${chart(pts)}</div><div class="card"><div class="list">${hist.slice().reverse().map(x=>`<div class="li" style="flex-direction:column;gap:2px"><b>${dstr(x.date)}${x.deload?" · разгрузка":""}</b><span class="num small" style="text-align:left;white-space:normal">${x.log.map(s=>fmt(s.w)+" кг × "+s.r+" (запас "+(s.rir===3?"3+":s.rir)+")").join("; ")}</span></div>`).join("")}</div></div>`;
+ } else if(view==="rec"){
+  h+=list.map(e=>`<div class="card"><h2>${esc(e.name)}</h2><div class="list">${records(historyOf(e.id)).map(([n,v,t])=>`<div class="li"><span>${n}<br><span class="dim small">${dstr(t)}</span></span><span class="num"><b>${v}</b></span></div>`).join("")}</div></div>`).join("");
+ } else {
+  h+=S.workouts.slice().reverse().map(w=>`<div class="card"><div class="row between"><h2>${esc(w.dayName)}</h2><span class="dim small">${dstr(w.date)}${w.deload?" · разгрузка":""}</span></div><div class="list">${w.ex.map((e,n)=>`<div class="li" style="align-items:center"><span>${esc(e.name)}${e.insteadOf?`<br><span class="dim small">вместо: ${esc(e.insteadOf)}</span>`:""}<br><span class="dim small num">${setsTxt(e.log)}</span></span><button data-a="fix" data-v="${esc(w.id)}" data-k="${n}">Изменить</button></div>`).join("")}</div><button class="ghost danger" data-a="delw" data-v="${esc(w.id)}">Удалить запись</button></div>`).join("");
+ }
+ return h;
+}
+
+/* ---------- программа и настройки ---------- */
+function vProgram(){
+ if(editDay>=S.program.length)editDay=0;
+ const day=S.program[editDay];
+ let h=`<h1>Программа</h1><div class="row">${S.program.map((d,k)=>`<button data-a="eday" data-v="${k}" aria-pressed="${k===editDay}">День ${k+1}</button>`).join("")}</div><label for="dname">Название дня<input id="dname" value="${esc(day.name)}"></label>`;
+ day.ex.forEach((it,k)=>{
+  const open=editEx===k;
+  h+=`<div class="card"><button class="exhead" data-a="eex" data-v="${k}" aria-expanded="${open}"><span><b>${esc(it.name)}</b><span class="dim small">${it.sets} × ${repsTxt(it)} · шаг ${fmt(it.step)} кг</span></span><span class="pill">${open?"Свернуть":"Изменить"}</span></button>`;
+  if(open){
+   const f=(key,label,val,mode)=>`<label for="p-${key}">${label}<input id="p-${key}" data-p="${key}" data-k="${k}" ${mode?`inputmode="${mode}"`:""} value="${esc(val)}"></label>`;
+   const s=(key,label,opts,val)=>`<label for="p-${key}">${label}<select id="p-${key}" data-p="${key}" data-k="${k}">${opts.map(([v,n])=>`<option value="${v}" ${String(val)===String(v)?"selected":""}>${n}</option>`).join("")}</select></label>`;
+   h+=f("name","Название",it.name)+`<div class="grid2">${f("sets","Подходы",it.sets,"numeric")}${f("step","Шаг веса, кг",fmt(it.step),"decimal")}${f("rmin","Повторы от",it.rmin,"numeric")}${f("rmax","Повторы до",it.rmax,"numeric")}</div>`+s("kind","Тип нагрузки",Object.entries(KINDS),it.kind)+s("mode","Как растёт вес",[["strength","Силовой: все подходы выполнены"],["double","Сначала повторы, потом вес"]],it.mode)+s("rir","Запас для прибавки",[[0,"любой"],[1,"не меньше 1"],[2,"не меньше 2"]],it.rir)+s("warm","Разминка и блины (для штанги)",[[true,"показывать разминку"],[false,"без разминки"]],it.warm)+`<div class="row"><button data-a="move" data-k="${k}" data-v="-1" ${k===0?"disabled":""}>Выше</button><button data-a="move" data-k="${k}" data-v="1" ${k===day.ex.length-1?"disabled":""}>Ниже</button><button class="danger" data-a="delex" data-k="${k}">Удалить</button></div>`;
+  }
+  h+=`</div>`;
+ });
+ return h+`<button data-a="addex">Добавить упражнение</button><button class="ghost danger" data-a="reset">Вернуть исходную программу</button>${S.draft?'<p class="dim small">Изменения применятся со следующей тренировки.</p>':""}`;
+}
+function vSettings(){
+ const s=S.settings,dl=deloadActive();
+ return `<h1>Настройки</h1>
+ <div class="card"><h2>Выгрузка</h2><button class="primary" data-a="xlsx">Отправить таблицу Excel</button><p class="dim small">${S.exported.at?"Последняя выгрузка: "+dstr(S.exported.at)+".":"Выгрузок ещё не было."} В файле вся история.</p><button data-a="backup">Сохранить резервную копию</button><label for="restore">Восстановить из копии<input type="file" id="restore" accept=".json,application/json"></label><p class="dim small" id="sync">${syncText()}</p></div>
+ <div class="card"><h2>Гриф и блины</h2><label for="bar">Вес грифа, кг<input id="bar" inputmode="decimal" value="${fmt(s.bar)}"></label><p class="dim small">Какие блины есть в зале. Проверь на месте: наборы в клубах могут отличаться.</p><div class="row">${[25,20,15,10,5,2.5,1.25].map(p=>`<button data-a="plate" data-v="${p}" aria-pressed="${s.plates.includes(p)}">${fmt(p)}</button>`).join("")}</div></div>
+ <div class="card"><h2>Разгрузка</h2><label for="weeks">Напоминать раз в<select id="weeks">${[5,6,7,8,10].map(n=>`<option value="${n}" ${s.deloadWeeks===n?"selected":""}>${n} недель</option>`).join("")}</select></label>${dl?`<p>Идёт до ${dstr(S.deload.until)}.</p><button data-a="stopdl">Закончить разгрузку</button>`:`<p class="dim small">${S.deload.since?"Текущий цикл начат "+dstr(S.deload.since)+".":"Отсчёт начнётся с первой тренировки."}</p><button data-a="deload">Начать разгрузку сейчас</button>`}</div>`;
+}
+
+/* ---------- Excel и копии ---------- */
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function zip(files){
+ const enc=new TextEncoder(),parts=[],dir=[];let off=0;
+ const rec=(len,fill)=>{const b=new Uint8Array(len),v=new DataView(b.buffer);fill(v);return b};
+ files.forEach(([name,text])=>{
+  const n=enc.encode(name),d=enc.encode(text);let c=0xffffffff;for(const x of d)c=CRC[(c^x)&255]^(c>>>8);c=(c^0xffffffff)>>>0;
+  const lh=rec(30,v=>{v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,33,true);v.setUint32(14,c,true);v.setUint32(18,d.length,true);v.setUint32(22,d.length,true);v.setUint16(26,n.length,true)});
+  const ch=rec(46,v=>{v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);v.setUint16(6,20,true);v.setUint16(8,0x800,true);v.setUint16(14,33,true);v.setUint32(16,c,true);v.setUint32(20,d.length,true);v.setUint32(24,d.length,true);v.setUint16(28,n.length,true);v.setUint32(42,off,true)});
+  parts.push(lh,n,d);dir.push(ch,n);off+=30+n.length+d.length;
+ });
+ const size=dir.reduce((a,b)=>a+b.length,0);
+ const end=rec(22,v=>{v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,size,true);v.setUint32(16,off,true)});
+ const all=[...parts,...dir,end],out=new Uint8Array(off+size+22);let p=0;all.forEach(a=>{out.set(a,p);p+=a.length});return out;
+}
+const xml=s=>esc(String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,""));
+const colName=i=>String.fromCharCode(65+i);
+function xlsxBytes(){
+ const serial=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY+25569};
+ const sets=[["Дата","День","Упражнение","Подход","Вес, кг","Повторы","Запас (3 = 3+)","Объём, кг","Разгрузка","Вместо"]];
+ const works=[["Дата","День","Упражнений","Подходов","Объём, кг","Разгрузка"]];
+ S.workouts.forEach(w=>{let n=0,vol=0;w.ex.forEach(e=>e.log.forEach((s,j)=>{const v=e.kind==="assist"?0:round(s.w*s.r);n++;vol+=v;sets.push([{d:serial(w.date)},w.dayName,e.name+(e.kind==="assist"?" (вес = помощь)":""),j+1,s.w,s.r,s.rir,v,w.deload?"да":"нет",e.insteadOf||""])}));works.push([{d:serial(w.date)},w.dayName,w.ex.length,n,round(vol),w.deload?"да":"нет"])});
+ const recs=[["Упражнение","Показатель","Значение","Дата"]];
+ allExercises().forEach(e=>records(historyOf(e.id)).forEach(([n,v,t])=>recs.push([e.name,n,v,{d:serial(t)}])));
+ const prog=[["День","Упражнение","Подходы","Повторы от","Повторы до","Шаг, кг"]];
+ S.program.forEach(d=>d.ex.forEach(i=>prog.push([d.name,i.name,i.sets,i.rmin,i.rmax,i.step])));
+ const sheets=[["Подходы",sets,[12,20,38,9,10,10,15,12,11,34]],["Тренировки",works,[12,20,13,11,12,11]],["Рекорды",recs,[38,30,20,12]],["Программа",prog,[20,40,10,12,12,10]]];
+ const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS="http://schemas.openxmlformats.org/spreadsheetml/2006/main",R="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+ const ws=(rows,cols)=>H+`<worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((row,r)=>`<row r="${r+1}">${row.map((v,c)=>{const ref=colName(c)+(r+1);if(v&&typeof v==="object")return `<c r="${ref}" s="2"><v>${v.d}</v></c>`;if(typeof v==="number")return `<c r="${ref}"><v>${v}</v></c>`;return `<c r="${ref}" t="inlineStr"${r===0?' s="1"':""}><is><t>${xml(v)}</t></is></c>`}).join("")}</row>`).join("")}</sheetData><autoFilter ref="A1:${colName(cols.length-1)}${rows.length}"/></worksheet>`;
+ const files=[
+ ["[Content_Types].xml",H+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+ ["_rels/.rels",H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+ ["xl/workbook.xml",H+`<workbook xmlns="${NS}" xmlns:r="${R}"><sheets>${sheets.map(([n],i)=>`<sheet name="${n}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+ ["xl/_rels/workbook.xml.rels",H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId9" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+ ["xl/styles.xml",H+`<styleSheet xmlns="${NS}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="14" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+ ...sheets.map(([_,rows,cols],i)=>[`xl/worksheets/sheet${i+1}.xml`,ws(rows,cols)])];
+ return zip(files);
+}
+async function saveFile(filename,data,type){
+ try{
+  const file=new File([data],filename,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return true}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true;
+ }catch(e){if(!e||e.name!=="AbortError")toast("Файл не отправился. Попробуй ещё раз.");return false}
+}
+const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())};
+function restore(file){
+ const rd=new FileReader();
+ rd.onload=()=>{try{
+  const d=JSON.parse(rd.result);
+  const okW=w=>w&&/^w[a-z0-9]+$/.test(w.id)&&isFinite(w.date)&&Array.isArray(w.ex)&&w.ex.every(e=>Array.isArray(e.log)&&e.log.every(s=>isFinite(s.w)&&isFinite(s.r)&&isFinite(s.rir)));
+  if(!Array.isArray(d.workouts)||!Array.isArray(d.program)||!d.workouts.every(okW))throw 0;
+  confirmBox("Восстановить копию? Программа и настройки заменятся, тренировки добавятся к имеющимся.","Восстановить",()=>{
+   const m=new Map(S.workouts.map(w=>[w.id,w]));d.workouts.forEach(w=>m.set(w.id,w));
+   S.workouts=[...m.values()].sort((a,b)=>a.date-b.date);S.program=d.program;S.settings=Object.assign(S.settings,d.settings);S.deload=Object.assign(S.deload,d.deload);
+   ["program","settings","deload"].forEach(touch);closeSheet();render();toast("Копия восстановлена");
+  });
+ }catch(e){toast("Это не файл резервной копии этого приложения")}};
+ rd.readAsText(file);
+}
+
+/* ---------- события ---------- */
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest("[data-a]");if(!b)return;
+ const a=b.dataset.a,v=b.dataset.v,k=+b.dataset.k,j=+b.dataset.j;
+ switch(a){
+  case "tab":tab=v;editEx=null;render();window.scrollTo(0,0);break;
+  case "start":startWorkout(v);render();window.scrollTo(0,0);break;
+  case "open":S.draft.open=S.draft.open===k?-1:k;touch("draft");render();if(S.draft.open===k)$("ex"+k).scrollIntoView({block:"start"});break;
+  case "bump":{const f=b.dataset.f,e=S.draft.ex[k],cur=e.sets_[j][f];const st=f==="w"?e.item.step:1;
+   let n=cur===null?(f==="w"?(e.item.kind==="barbell"?S.settings.bar:Math.max(0,+v*st)):0):round(cur+(+v)*st);setField(k,j,f,Math.max(0,n));break}
+  case "rir":{const e=S.draft.ex[k],s=e.sets_[j];
+   if(s.ok&&s.rir===+v){s.ok=false;s.rir=null}else{
+    if(s.w===null){if(e.item.kind==="body")s.w=0;else{toast("Сначала введи вес");return}}
+    if(s.r===null){toast("Сначала введи повторы");return}
+    s.ok=true;s.rir=+v}
+   touch("draft");const y=window.scrollY;render();window.scrollTo(0,y);
+   if(s.ok&&e.sets_.every(x=>x.ok))toast("Упражнение выполнено");break}
+  case "addset":{const l=S.draft.ex[k].sets_,s=l[l.length-1];l.push({w:s.w,r:s.r,rir:null,ok:false});touch("draft");render();break}
+  case "delset":{const l=S.draft.ex[k].sets_;const go=()=>{l.pop();touch("draft");closeSheet();render()};l[l.length-1].ok?confirmBox("Удалить записанный подход?","Удалить",go):go();break}
+  case "swap":openSwap(k);break;
+  case "forever":swapCtx.forever=v==="1";drawSwap();break;
+  case "pick":doSwap(swapCtx.alts[+v]);break;
+  case "custom":applyManual();break;
+  case "addlive":openAdd();break;
+  case "fix":openFix(v,k);break;
+  case "savefix":saveFix();break;
+  case "finish":finish();break;
+  case "cancel":confirmBox("Отменить тренировку? Отмеченные подходы пропадут.","Отменить тренировку",()=>{S.draft=null;touch("draft");closeSheet();render()});break;
+  case "yes":{const f=onYes;closeSheet();if(f)f();break}
+  case "close":closeSheet();break;
+  case "deload":confirmBox("Начать неделю разгрузки с половиной подходов?","Начать",startDeload);break;
+  case "snooze":S.deload.snooze=Date.now()+7*DAY;touch("deload");render();break;
+  case "stopdl":S.deload.until=null;S.deload.since=Date.now();touch("deload");render();break;
+  case "view":view=v;render();break;
+  case "metric":metric=v;render();break;
+  case "delw":confirmBox("Удалить эту тренировку навсегда?","Удалить",()=>{S.workouts=S.workouts.filter(w=>w.id!==v);saveLocal();render()});break;
+  case "eday":editDay=+v;editEx=null;render();break;
+  case "eex":editEx=editEx===+v?null:+v;render();break;
+  case "move":{const l=S.program[editDay].ex,n=k+(+v);[l[k],l[n]]=[l[n],l[k]];editEx=n;touch("program");render();break}
+  case "delex":{const l=S.program[editDay].ex;if(l.length<2){toast("В дне должно остаться хотя бы одно упражнение");return}confirmBox("Убрать «"+l[k].name+"» из программы? История сохранится.","Убрать",()=>{l.splice(k,1);editEx=null;touch("program");render()});break}
+  case "addex":{const l=S.program[editDay].ex,it=ex("Новое упражнение","stack",3,10,12,5);it.id="x:new-"+Date.now().toString(36);l.push(it);editEx=l.length-1;touch("program");render();break}
+  case "reset":confirmBox("Вернуть исходную программу? Твои изменения в ней пропадут, история останется.","Вернуть",()=>{S.program=defaultProgram();editEx=null;touch("program");render()});break;
+  case "plate":{const p=+v,l=S.settings.plates;S.settings.plates=l.includes(p)?l.filter(x=>x!==p):[...l,p];touch("settings");render();break}
+  case "xlsx":if(!S.workouts.length){toast("Пока нечего выгружать");return}saveFile("trenirovki-"+today()+".xlsx",xlsxBytes(),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet").then(ok=>{if(ok){S.exported={at:Date.now(),count:S.workouts.length};saveLocal();render()}});break;
+  case "backup":saveFile("trenirovki-kopiya-"+today()+".json",JSON.stringify({program:S.program,settings:S.settings,deload:S.deload,workouts:S.workouts}),"application/json");break;
+ }
+});
+document.addEventListener("change",ev=>{
+ const t=ev.target;
+ if(t.dataset.f){const k=+t.dataset.k,j=+t.dataset.j,f=t.dataset.f;let v=parse(t.value);if(f==="r"&&v!==null)v=Math.round(v);
+  const s=S.draft.ex[k].sets_[j];if(v===null&&s.ok){t.value=f==="w"?fmt(s.w):s.r;return}setField(k,j,f,v);return}
+ if(t.id==="sel"){selEx=t.value;render()}
+ else if(t.id==="dname"){S.program[editDay].name=t.value.trim()||S.program[editDay].name;touch("program")}
+ else if(t.dataset.p){const it=S.program[editDay].ex[+t.dataset.k],p=t.dataset.p;let v=t.value;
+  if(p==="name"){v=v.trim();if(!v){t.value=it.name;return}if(it.id.startsWith("x:new-"))it.id=idOf(v)}
+  else if(p==="sets"||p==="rmin"||p==="rmax"){v=Math.round(parse(v)||0);if(v<1||v>50){t.value=it[p];return}}
+  else if(p==="step"){v=parse(v);if(!v){t.value=fmt(it.step);return}}
+  else if(p==="rir")v=+v; else if(p==="warm")v=v==="true";
+  it[p]=v;if(it.rmin>it.rmax){if(p==="rmin")it.rmax=it.rmin;else it.rmin=it.rmax;const o=$("p-"+(p==="rmin"?"rmax":"rmin"));if(o)o.value=it.rmin}
+  touch("program")}
+ else if(t.id==="bar"){const v=parse(t.value);if(v){S.settings.bar=v;touch("settings")}else t.value=fmt(S.settings.bar)}
+ else if(t.id==="weeks"){S.settings.deloadWeeks=+t.value;touch("settings")}
+ else if(t.id==="restore"&&t.files[0])restore(t.files[0]);
+});
+document.addEventListener("focusin",e=>{if(e.target.tagName==="INPUT"&&e.target.dataset.f)e.target.select()});
+render();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
